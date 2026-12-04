@@ -1,0 +1,5 @@
+**
+!model/pyproject.toml
+!model/mammo_model/**
+!model/serving/**
+**/__pycache__

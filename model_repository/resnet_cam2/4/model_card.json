@@ -1,0 +1,30 @@
+{
+  "name": "resnet_cam2",
+  "version": 4,
+  "architecture": "resnet50_cam2",
+  "roi_lambda": 0.5,
+  "threshold": 0.29,
+  "image_size": 512,
+  "crop_pad_frac": 0.02,
+  "checkpoint_sha256": "4d77f5b6eec7275be3af536ae497e16352450c4a8d21ea7ff199a9bb322ae858",
+  "torchscript_sha256": "04321d81b22ecbeb8349066344a6dd623364180fe3358376285e9c38f01b0247",
+  "export_max_abs_diff": 0.0,
+  "metrics": {
+    "roc_auc": 0.780779054916986,
+    "pr_auc": 0.7270775643559422,
+    "sensitivity": 0.8413793103448276,
+    "specificity": 0.5,
+    "balanced_acc": 0.6706896551724137,
+    "f1": 0.6506666666666666,
+    "loc_pointing_game": 0.10632183908045977,
+    "loc_pixel_auc": 0.9053480274337984,
+    "loc_pixel_ap": 0.12165350228861162,
+    "loc_dice@0.5": 0.009447270786577045
+  },
+  "split_hash": null,
+  "experiment": "exported from checkpoint",
+  "mammo_model_version": "2.0.0",
+  "torch_version": "2.5.1+cpu",
+  "created_at": "2026-12-04T13:13:26+00:00",
+  "disclaimer": "Research model. Not for clinical diagnosis, screening, triage or treatment. Scores are uncalibrated softmax outputs, not probabilities of cancer."
+}

@@ -1,0 +1,5 @@
+# Repository-level pytest settings for the Python parts that run outside Django.
+# The installable package lives in model/pyproject.toml; Django tests run from backend/ (see Makefile).
+[tool.pytest.ini_options]
+testpaths = ["model/tests", "training/tests"]
+filterwarnings = ["ignore::FutureWarning", "ignore::DeprecationWarning"]

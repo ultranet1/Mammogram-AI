@@ -1,0 +1,6 @@
+tests
+db.sqlite3
+media
+staticfiles
+**/__pycache__
+pytest.ini

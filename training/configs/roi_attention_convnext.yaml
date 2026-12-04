@@ -1,0 +1,9 @@
+# Cross-architecture replication (notebook 08): same recipe, ConvNeXt-Tiny backbone.
+extends: roi_attention_resnet50.yaml
+name: roi_attention_convnext
+model:
+  architecture: convnext_tiny_cam2
+  finetune_prefixes: ["features.7"]     # ConvNeXt final stage
+reproduction:
+  reference_dir: results/08_ConvNeXt_ROI
+  reference_lambda: 0.1

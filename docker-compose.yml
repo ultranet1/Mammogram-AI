@@ -1,0 +1,103 @@
+name: mammogram-ai
+
+# web, backend, db and model run with `make up`; trainer and mlflow use the "training" profile
+
+x-backend-env: &backend-env
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Run 'make env' to create .env with a secret key}
+  DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend,web
+  DJANGO_CSRF_TRUSTED_ORIGINS: http://localhost:${WEB_PORT:-8080},http://127.0.0.1:${WEB_PORT:-8080}
+  DJANGO_SUPERUSER_USERNAME: ${DJANGO_SUPERUSER_USERNAME:-admin}
+  DJANGO_SUPERUSER_PASSWORD: ${DJANGO_SUPERUSER_PASSWORD:-}
+  POSTGRES_HOST: db
+  POSTGRES_DB: mammo
+  POSTGRES_USER: mammo
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run 'make env'}
+  MODEL_SERVICE_URL: model:8000
+  READ_THROTTLE: ${READ_THROTTLE:-30/min}
+  STUDY_RETENTION_DAYS: ${STUDY_RETENTION_DAYS:-30}
+  MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-60}
+
+services:
+  web:
+    build: ./frontend
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    environment: *backend-env
+    volumes:
+      - media:/data/media
+      - ./model_repository:/models:ro          # model cards, for register_model
+      - ./results:/app/results:ro              # project tables
+    depends_on:
+      db:
+        condition: service_healthy
+      model:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: mammo
+      POSTGRES_USER: mammo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run 'make env'}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mammo -d mammo"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  model:
+    build:
+      context: .
+      dockerfile: model/serving/${MODEL_SERVER:-triton}.Dockerfile
+    volumes:
+      - ./model_repository:/models:ro
+    expose:
+      - "8000"
+    restart: unless-stopped
+
+  # ---- data and training (make train / make smoke / make export-model) ----
+  trainer:
+    profiles: ["training"]
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"   # write bind mounts as the host user (Linux)
+    build:
+      context: .
+      dockerfile: training/Dockerfile
+      args:
+        TORCH_VARIANT: ${TORCH_VARIANT:-cpu}
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      DATA_ROOT: /data/CBIS-DDSM
+      HOME: /tmp/home
+    volumes:
+      - ./:/workspace
+      - ./model_repository:/models
+      - ${DATA_ROOT:-./data}:/data:ro
+    ports:
+      - "${JUPYTER_PORT:-8888}:8888"
+    depends_on:
+      - mlflow
+
+  mlflow:
+    profiles: ["training"]
+    image: ghcr.io/mlflow/mlflow:v2.20.3
+    command: mlflow server --host 0.0.0.0 --port 5000 --backend-store-uri sqlite:////mlflow/mlflow.db --default-artifact-root /mlflow/artifacts
+    volumes:
+      - mlflow:/mlflow
+    ports:
+      - "${MLFLOW_PORT:-5000}:5000"
+
+volumes:
+  pgdata:
+  media:
+  mlflow:

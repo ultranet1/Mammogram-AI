@@ -1,0 +1,10 @@
+# Backend runtime, pinned to the versions the test suite ran with.
+# Deliberately no PyTorch: the model runs in the model service.
+Django==5.2.20
+djangorestframework==3.18.3
+drf-spectacular==0.30.0
+drf-spectacular-sidecar==2026.10.1
+psycopg[binary]==3.3.9
+gunicorn==27.0.1
+tritonclient[http]==2.75.0
+whitenoise==6.12.0

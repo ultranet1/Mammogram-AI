@@ -1,0 +1,15 @@
+# `make up-gpu` / `make train-gpu`: NVIDIA GPU for the model service and the trainer.
+services:
+  model:
+    deploy:
+      resources:
+        reservations:
+          devices: [{ driver: nvidia, count: 1, capabilities: [gpu] }]
+  trainer:
+    build:
+      args:
+        TORCH_VARIANT: cu124
+    deploy:
+      resources:
+        reservations:
+          devices: [{ driver: nvidia, count: 1, capabilities: [gpu] }]

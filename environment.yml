@@ -1,0 +1,11 @@
+# Conda alternative to requirements-dev.txt for local development.
+name: mammogram-ai
+channels: [conda-forge]
+dependencies:
+  - python=3.11
+  - nodejs=22
+  - pip
+  - pip:
+      - torch==2.5.1
+      - torchvision==0.20.1
+      - -r requirements-dev.txt

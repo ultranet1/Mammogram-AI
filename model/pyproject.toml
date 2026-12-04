@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mammo-model"
+version = "2.0.0"
+description = "Shared computer-vision package for ROI-guided mammogram classification: data, preprocessing, models, training, evaluation, explainability and export."
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.26,<3",
+  "pandas>=2.1",
+  "Pillow>=10.4",
+  "scipy>=1.11",
+  "scikit-learn>=1.4",
+  "matplotlib>=3.8",
+  "torch>=2.2",
+  "torchvision>=0.17",
+  "tqdm>=4.66",
+  "pydantic>=2.6",
+  "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dicom = ["pydicom>=3.0"]
+tracking = ["mlflow>=2.12"]
+dev = ["pytest>=8", "pydicom>=3.0"]
+
+[tool.setuptools.packages.find]
+include = ["mammo_model*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

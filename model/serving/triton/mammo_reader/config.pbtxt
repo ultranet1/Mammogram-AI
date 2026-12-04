@@ -1,0 +1,18 @@
+# BLS model so each request can choose the resnet_cam2 version (an ensemble would pin it)
+name: "mammo_reader"
+backend: "python"
+max_batch_size: 0
+input [
+  { name: "IMAGE" data_type: TYPE_STRING dims: [ 1 ] },
+  { name: "MODEL_VERSION" data_type: TYPE_STRING dims: [ 1 ] }
+]
+output [
+  { name: "SCORES" data_type: TYPE_FP32 dims: [ 2 ] },
+  { name: "META" data_type: TYPE_STRING dims: [ 1 ] },
+  { name: "ORIGINAL_PNG" data_type: TYPE_STRING dims: [ 1 ] },
+  { name: "PROCESSED_PNG" data_type: TYPE_STRING dims: [ 1 ] },
+  { name: "BENIGN_CAM_PNG" data_type: TYPE_STRING dims: [ 1 ] },
+  { name: "MALIGNANT_CAM_PNG" data_type: TYPE_STRING dims: [ 1 ] }
+]
+parameters: { key: "MODEL_REPOSITORY" value: { string_value: "/models" } }
+instance_group [ { kind: KIND_CPU count: 2 } ]

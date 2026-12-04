@@ -1,0 +1,17 @@
+# CI smoke run on synthetic data: tiny images, no ImageNet download, one epoch per stage.
+extends: roi_attention_resnet50.yaml
+name: smoke
+preprocess:
+  image_size: 64
+model:
+  pretrained: false
+train:
+  batch_size: 4
+  head_epochs: 1
+  finetune_epochs: 1
+  lambdas: [0.0, 0.5]
+  supervision_size: 32
+evaluation:
+  bootstrap_resamples: 50
+  min_true_class_mask_coverage: 0.0
+reproduction: null

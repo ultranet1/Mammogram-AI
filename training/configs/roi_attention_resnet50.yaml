@@ -1,0 +1,51 @@
+# ROI-guided ResNet-50: the project's main experiment (notebook 06), in one file.
+name: roi_attention_resnet50
+
+data:
+  train_csv: mass_case_description_train_set.csv
+  test_csv: mass_case_description_test_set.csv
+  image_subdir: jpeg
+  split_manifest: training/manifests/cbis_ddsm_roi_attention_split.csv
+  allowed_pathologies: [BENIGN, BENIGN_WITHOUT_CALLBACK, MALIGNANT]
+
+preprocess:
+  image_size: 512
+  crop_pad_frac: 0.02
+  mask_size_tolerance: 0.03
+  mask_binary_min: 0.60
+
+model:
+  architecture: resnet50_cam2
+  pretrained: true
+  finetune_prefixes: ["features.7"]     # ResNet layer4
+
+train:
+  seed: 42
+  batch_size: 8
+  num_workers: 0
+  head_epochs: 4
+  finetune_epochs: 15
+  patience: 5
+  head_lr: 0.001
+  finetune_lr: 0.00001
+  weight_decay: 0.0001
+  lambdas: [0.0, 0.1, 0.5, 1.0]
+  supervision_size: 128
+
+selection:
+  lambda_auc_tolerance: 0.01
+  threshold_grid_start: 0.05
+  threshold_grid_stop: 0.95
+  threshold_grid_steps: 91
+
+evaluation:
+  bootstrap_resamples: 1000
+  auc_noninferiority_margin: 0.01
+  min_true_class_mask_coverage: 0.90
+  screening_prevalence: 0.021
+
+reproduction:
+  reference_dir: results/06_ROI_Attention
+  reference_lambda: 0.5
+  auc_tolerance: 0.02
+  pointing_game_tolerance: 0.03

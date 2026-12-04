@@ -1,0 +1,9 @@
+# Local development: everything the test suites and `make dev` need. Install PyTorch first if you want CPU-only wheels:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+-e model[dev,dicom]
+-r backend/requirements.txt
+pytest>=8
+pytest-django>=4.9
+papermill>=2.6
+ipykernel>=6
+playwright>=1.45

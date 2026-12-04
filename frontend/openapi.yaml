@@ -1,0 +1,573 @@
+openapi: 3.0.3
+info:
+  title: Mammogram AI Research API
+  version: 2.0.0
+  description: Research demonstration only. Not for clinical diagnosis, screening,
+    triage or treatment.
+paths:
+  /api/auth/login/:
+    post:
+      operationId: auth_login_create
+      summary: Sign in (session cookie)
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
+        '400':
+          description: No response body
+  /api/auth/logout/:
+    post:
+      operationId: auth_logout_create
+      summary: Sign out
+      tags:
+      - auth
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/auth/me/:
+    get:
+      operationId: auth_me_retrieve
+      summary: Current user; also sets the CSRF cookie
+      tags:
+      - auth
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
+  /api/health/:
+    get:
+      operationId: health_retrieve
+      summary: Database and model service status
+      tags:
+      - health
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+          description: ''
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+          description: ''
+  /api/models/active/:
+    get:
+      operationId: models_active_retrieve
+      tags:
+      - models
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActiveModel'
+          description: ''
+  /api/read/:
+    post:
+      operationId: read_create
+      summary: Read a mammogram without storing anything
+      tags:
+      - read
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UploadRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reading'
+          description: ''
+        '415':
+          description: Not a readable image
+        '413':
+          description: Too large
+        '429':
+          description: Rate limited
+        '503':
+          description: Model unavailable
+  /api/results/:
+    get:
+      operationId: results_list
+      summary: Result tables
+      tags:
+      - results
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ResultTable'
+          description: ''
+  /api/studies/:
+    get:
+      operationId: studies_list
+      summary: Your stored studies
+      tags:
+      - studies
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StudySummary'
+          description: ''
+    post:
+      operationId: studies_create
+      summary: Read a mammogram and store it
+      tags:
+      - studies
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UploadRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reading'
+          description: ''
+        '415':
+          description: Not a readable image
+        '413':
+          description: Too large
+        '429':
+          description: Rate limited
+        '503':
+          description: Model unavailable
+  /api/studies/{study_id}/:
+    get:
+      operationId: studies_retrieve
+      summary: One stored study
+      parameters:
+      - in: path
+        name: study_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - studies
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reading'
+          description: ''
+    delete:
+      operationId: studies_destroy
+      summary: Delete a stored study and its images
+      parameters:
+      - in: path
+        name: study_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - studies
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/studies/{study_id}/images/{kind}/:
+    get:
+      operationId: studies_images_retrieve
+      summary: A stored study image
+      parameters:
+      - in: path
+        name: kind
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: study_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - studies
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: PNG image
+components:
+  schemas:
+    ActiveModel:
+      type: object
+      properties:
+        name:
+          type: string
+          default: resnet_cam2
+          maxLength: 64
+        version:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        architecture:
+          type: string
+          maxLength: 64
+        roi_lambda:
+          type: number
+          format: double
+        threshold:
+          type: number
+          format: double
+          description: Malignant-class decision threshold, chosen on validation data
+        image_size:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        checkpoint_sha256:
+          type: string
+          maxLength: 64
+        torchscript_sha256:
+          type: string
+          maxLength: 64
+        metrics:
+          type: object
+          additionalProperties:
+            type: number
+        activated_at:
+          type: string
+          format: date-time
+          nullable: true
+        trained_on:
+          type: string
+          readOnly: true
+        disclaimer:
+          type: string
+          readOnly: true
+      required:
+      - architecture
+      - disclaimer
+      - metrics
+      - roi_lambda
+      - threshold
+      - trained_on
+      - version
+    Health:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        database:
+          type: boolean
+        model_service:
+          type: boolean
+        active_model:
+          type: string
+          nullable: true
+        detail:
+          type: string
+          nullable: true
+      required:
+      - active_model
+      - database
+      - detail
+      - model_service
+      - status
+    Images:
+      type: object
+      properties:
+        original:
+          type: string
+          description: Data URL (unstored reading) or API URL (stored study)
+        processed:
+          type: string
+        benign_cam:
+          type: string
+          description: RGBA PNG, transparent where activation is low
+        malignant_cam:
+          type: string
+      required:
+      - benign_cam
+      - malignant_cam
+      - original
+      - processed
+    LabelEnum:
+      enum:
+      - benign
+      - malignant
+      type: string
+      description: |-
+        * `benign` - benign
+        * `malignant` - malignant
+    LoginRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+          maxLength: 150
+        password:
+          type: string
+          minLength: 1
+          maxLength: 256
+      required:
+      - password
+      - username
+    Me:
+      type: object
+      properties:
+        authenticated:
+          type: boolean
+        username:
+          type: string
+          nullable: true
+        is_researcher:
+          type: boolean
+        is_staff:
+          type: boolean
+      required:
+      - authenticated
+      - is_researcher
+      - is_staff
+      - username
+    ModelVersionRef:
+      type: object
+      properties:
+        name:
+          type: string
+        version:
+          type: integer
+        roi_lambda:
+          type: number
+          format: double
+      required:
+      - name
+      - roi_lambda
+      - version
+    Reading:
+      type: object
+      properties:
+        id:
+          type: string
+          nullable: true
+          description: Study ID when stored, otherwise null
+        stored:
+          type: boolean
+        label:
+          $ref: '#/components/schemas/LabelEnum'
+        malignant_score:
+          type: number
+          format: double
+        benign_score:
+          type: number
+          format: double
+        threshold:
+          type: number
+          format: double
+        margin:
+          type: number
+          format: double
+        bbox:
+          type: array
+          items:
+            type: integer
+          maxItems: 4
+          minItems: 4
+        original_size:
+          type: array
+          items:
+            type: integer
+          maxItems: 2
+          minItems: 2
+        source_format:
+          type: string
+        bit_depth:
+          type: integer
+        notes:
+          type: array
+          items:
+            type: string
+        timings_ms:
+          type: object
+          additionalProperties:
+            type: number
+            format: double
+        model_version:
+          $ref: '#/components/schemas/ModelVersionRef'
+        study_label:
+          type: string
+        created_at:
+          type: string
+        retain_until:
+          type: string
+        images:
+          $ref: '#/components/schemas/Images'
+      required:
+      - bbox
+      - benign_score
+      - bit_depth
+      - created_at
+      - id
+      - images
+      - label
+      - malignant_score
+      - margin
+      - model_version
+      - notes
+      - original_size
+      - source_format
+      - stored
+      - study_label
+      - threshold
+      - timings_ms
+    ResultTable:
+      type: object
+      properties:
+        slug:
+          type: string
+          maxLength: 50
+          pattern: ^[-a-zA-Z0-9_]+$
+        title:
+          type: string
+          maxLength: 200
+        source:
+          type: string
+          maxLength: 300
+        columns:
+          type: array
+          items:
+            type: string
+        rows:
+          type: array
+          items:
+            type: array
+            items:
+              oneOf:
+              - type: string
+              - type: number
+              nullable: true
+      required:
+      - columns
+      - rows
+      - slug
+      - source
+      - title
+    StatusEnum:
+      enum:
+      - ok
+      - degraded
+      type: string
+      description: |-
+        * `ok` - ok
+        * `degraded` - degraded
+    StudySummary:
+      type: object
+      properties:
+        id:
+          type: string
+        study_label:
+          type: string
+        label:
+          $ref: '#/components/schemas/LabelEnum'
+        malignant_score:
+          type: number
+          format: double
+        threshold:
+          type: number
+          format: double
+        model_version:
+          $ref: '#/components/schemas/ModelVersionRef'
+        created_at:
+          type: string
+        retain_until:
+          type: string
+        thumbnail:
+          type: string
+      required:
+      - created_at
+      - id
+      - label
+      - malignant_score
+      - model_version
+      - retain_until
+      - study_label
+      - threshold
+      - thumbnail
+    UploadRequest:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+          description: PNG, JPEG, TIFF (8 or 16-bit) or DICOM
+        label:
+          type: string
+          description: Optional name for a stored study; never taken from the file
+          maxLength: 120
+      required:
+      - file
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
