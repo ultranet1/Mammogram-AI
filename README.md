@@ -1,6 +1,6 @@
 # Mammogram AI (Breast Cancer Diagnosis)
 
-Mammogram AI is an academic research prototype exploring mammogram image classification, radiologist-defined region-of-interest (ROI) guidance, localisation, multimodal fusion and anomaly detection. It is not a clinically validated diagnostic system. Localisation improved (pointing game 0.066 → 0.106), while classification stayed flat (ROC-AUC 0.777 → 0.781, not significant). The repo includes a web app that reads a mammogram and shows the model's attention map.
+Mammogram AI is cancer diagnostic platform using CV mammogram image classification, region of interest, localisation , Multimodal fusion & anomaly detection. It is not a clinically validated diagnostic system. Localisation improved (pointing game 0.066 → 0.106), while classification stayed flat (ROC-AUC 0.777 → 0.781, not significant). The repo includes a web app that reads a mammogram and shows the model's attention map.
 
 ![Frontend UI](images/2-reading-attention-map.png)
 
